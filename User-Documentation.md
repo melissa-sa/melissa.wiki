@@ -1,30 +1,36 @@
 # Introduction
 
-Melissa has a three tier architecture, and is based on a client/server model:
+The principle of a global sensitivity analysis is to run a large number of simulations with varying input parameter sets. The key to enable large scale sensitivity analysis is to process the data in-situ and iteratively.
+On a cluster, all the simulations from a ensemble study run on their own independent jobs. These simulations can run in any order, asynchronously: they are all independents. In an in-situ sensitivity analysis, the main difference is during the I/O phase. the simulations must send their data to an external server instead of writing them on the filesystem. This server will then use the data to update a set of ubiquitous statistics in an iterative fashion, and discard the data. This server must run during the entire simulation campaign, on its own job. To be able to handle such a study, one need a tool to manage the whole process of generating the study, running the simulations, and controlling the progress of the campaign.
+
+Melissa propose a three tier architecture, and is based on this client/server model.
 
 * Melissa Server: an independent parallel executable. It receives data from the simulations, updates iterative  statistics as soon as possible, then discard the processed data.
 * Melissa API: a shared library to be linked within the numerical simulation solver. It forwards simulation data to Melissa Server.
-* Melissa Master: A Python script in charge of generating and managing the whole global sensitivity study.
+* Melissa Launcher: A manager in charge of generating and overseeing the whole global sensitivity study.
 
-Melissa can be used within a C or Fortran code, with or without MPI. In this tutorial, we will focus on C with MPI.
+Melissa can be used within a C or Fortran code, with or without MPI. In this tutorial, we will focus on C with MPI. Basic knowledge of C, Python and MPI is expected, as well as the usage of a cluster with a batch scheduler.
 
-We will learn below how to link Melissa with the numerical solver, and how to manage a sensitivity analysis through a very simple example.
+We will learn below how to use Melissa, from the instrumentation of the numerical solver to the management of a sensitivity analysis through a very simple example.
 
 # Melissa API
 
-Melissa API is a library composed of tree functions, to be integrated in the solver:
+Melissa API is a shared library composed of three functions, to be integrated in the solver. They are the link between the simulations (clients) and the server. The three functions are as simple as:
 
 * melissa_init
 * melissa_send
 * melissa_finalize
 
-In order to use the Melissa functions, you have to link melissa_api and include melissa_api.h to your solver.
+In order to use these functions, you have to link melissa_api.so and include melissa_api.h to your solver.
 
 
     #include <melissa_api.h>
-        
+
+We will now explain how to use each one of these functions.        
 
 ## melissa_init
+
+This function must be called once for every scalar field to send to Melissa Server. The field names have to be declared in the launcher option file, as we will see later. A scalar field is an array of doubles. It is the simulation result at a given timestep without any other metadata (in particular, without mesh).
 
 Prototype:
 
@@ -50,36 +56,29 @@ variables:
     * MELISSA_COUPLING_FLOWVR: Coupling with FlowVR. FlowVR must be installed.
     * MELISSA_COUPLING_DEFAULT: Coupling with the default method (ZeroMQ for now).
 
-This function must be called once for each field to send to Melissa Server. The field names have to be declarated in the launcher option file, as we will see later.
-
 ## melissa_send
+
+This function must be called at each time step that needs to be sent to Melissa Server, for each field. It can replace the I/O phase of the code. The field name is used by Melissa to identify the field, and must be declared in the launcher option file. If a field name not declared in the launcher is passed, Melissa will ignore the field. Melissa guaranties to keep the order of the cells (the array of double) and the order of the calls (in the form of timestamps), and it is up to the user to map them to the mesh and to the timesteps afterwards.
 
 Prototype:
 
-    void melissa_send(const int  *time_step,
-                      const char *field_name,
-                      double     *send_vect,
-                      const int  *rank,
-                      const int  *simu_id);
+    void melissa_send(const char *field_name,
+                      double     *send_vect);
         
 
 variables:
 
-* time_step: statistics timestep
 * field_name: the name of the field sent
 * send_vect: the vector to send to Melissa Server
-* rank: the process rank in the local MPI communicator
-* simu_id: the ID of the simulation in the study, given by the launcher
-
-This function must be called at each time step that needs to be sent to Melissa Server, for each field. It can replace the IO phase of the code. The timestep sent to melissa is not the calculation timestep, but a timestamp incremented at each call to this function, for a given field. It must start at 1 (Fortran numbering).
 
 ## melissa_finalize
+
+This function terminates the Melissa environment.
+It must be called only once, at the end of the solver, before MPI_Finalize.
 
 Prototype:
 
     void melissa_finalize();
-        
-Must be called at the end of the solver, before MPI_Finalize.
 
 # Melissa Launcher
 
