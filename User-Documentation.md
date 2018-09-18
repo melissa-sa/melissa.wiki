@@ -1,6 +1,6 @@
 # Introduction
 
-The principle of a global sensitivity analysis is to run a large number of simulations with varying input parameter sets. The key to enable large scale sensitivity analysis is to process the data in-situ and iteratively.
+The principle of a global sensitivity analysis is to run a large number of simulations with varying input parameter sets, and measure the influence of the parameters on the solver output. The key to enable large scale sensitivity analysis is to process the data in-situ and iteratively.
 On a cluster, all the simulations from a ensemble study run on their own independent jobs. These simulations can run in any order, asynchronously: they are all independents. In an in-situ sensitivity analysis, the main difference is during the I/O phase. the simulations must send their data to an external server instead of writing them on the filesystem. This server will then use the data to update a set of ubiquitous statistics in an iterative fashion, and discard the data. This server must run during the entire simulation campaign, on its own job. To be able to handle such a study, one need a tool to manage the whole process of generating the study, running the simulations, and controlling the progress of the campaign.
 
 Melissa propose a three tier architecture, and is based on this client/server model.
@@ -82,19 +82,27 @@ Prototype:
 
 # Melissa Launcher
 
-Once the simulations are instrumented, they can be managed by Melissa. Melissa Launcher now needs to know how to handle the simulation jobs.
-This is done by giving the launcher some functions and variables through a python file. The file must be called options.py. A empty template of this file is provided in share/melissa/launcher/options.py. The options supported by Melissa are predefined in this file. The user must copy this file and modify it to meet his needs. There are three sets of variables to define, as dictionaries.
+Once the simulations are instrumented, they can be managed by Melissa.
+Melissa Launcher can supervise the whole sensitivity analysis, as long as it knows how to interact with the machine and the solver. These informations are very specific to each environment.
+That's why each user have to provide Melissa the tools to launch the simulations, to check their behavior, and other useful operations, described in more details later in this page.
+This is done by giving the launcher some functions and variables through a python file. The file must be called options.py. An empty template of this file is provided in share/melissa/launcher/options.py. It is not only a configuration file: it contains functions that will be loaded and executed by the launcher. The options supported by Melissa are predefined in this file. You must copy this file and modify it to meet your needs. There are three sets of variables to define, as dictionaries.
 
 * STUDY_OPTIONS: sets the parameters of the sensitivity study. They will be used by the launcher to generate its internal structures for the study management.
 * MELISSA_STATS: contains booleans used to activate (or not) the iterative statistics.
 * USER_FUNCTIONS: contains pointers to user defined functions, used by the launcher. Some of them are optional, others are mandatory. We will describe these functions in this section.
 
-Note that you can add fields to the option dictionaries, and they can be used in the user defined functions.
+Note: you can add fields to the option dictionaries, and they can be used in the user defined functions.
+
+Melissa Launcher needs the mandatory functions to be defined. Otherwise, it will return without running the study. The optional functions are ignored if they are not defined by the user.
+
+Important note: Sobol' indices iterative computation requires a special way of managing the simulations. For more details about the algorithm, refer to this [article](https://hal.archives-ouvertes.fr/hal-01607479). Basically, simulations have to run in groups of size nb_parameters+2. This does not impact the computation of the other statistics. From now, keep in mind that the computation of Sobol' indices implies some specific customizations, and we will now distinguish this case from the classical case.
+
+The launcher sees simulations as "groups". In the case of classical statistics (i.e. not Sobol' indices), one group corresponds to a batch of simulations. When Sobol' indices are requested, simulations have to be launched by groups of nb_parameters+2 coupled simulations, in the same job allocation.
 
 ## Functions
 
-Melissa Launcher needs the mandatory functions to be defined. Otherwise, it will return without running the study. The optional functions are ignored if they are not defined by the user.
-Note that the launcher sees simulations as "groups". In the case of classical statistics (i.e. not Sobol' indices), one group corresponds to one simulation. When Sobol' indices are required, simulations have to be launched by group, in the same job allocation.
+All the user defined functions must be callable from the option.py file.
+The function pointers are stored in the USER_FUNCTIONS dictionary. Examples of these functions are given in the [step-by-step example](https://github.com/melissa-sa/melissa/wiki/Step-by-step-Example).
 
     USER_FUNCTIONS['create_study'] (optional)
 
@@ -104,7 +112,7 @@ You can use this function to create a folder tree, copy files, compile code, etc
 
     USER_FUNCTIONS['draw_parameter_set'] (mandatory):
 
-This function is used by Melissa launcher to draw simulations parameter sets. it must return a Numpy array of floats of the size STUDY_OPTIONS['nb_parameters']
+This function is used by Melissa launcher to draw simulations parameter sets. It must return a Numpy array of floats of the size STUDY_OPTIONS['nb_parameters']
 
     USER_FUNCTIONS['create_group'] (optional):
 
@@ -112,14 +120,14 @@ This function is called once for each group in the study, before launching the s
 
     USER_FUNCTIONS['launch_server'] (mandatory):
 
-After every simulation, group and parameter set is defined, Melissa Launcher uses this function to launch Melissa Server. The function takes a Server object for argument, and needs to set the server job ID in server.job_id. On a cluster the job ID is given by the batch scheduller. In your local machine, you can use the process ID. The server command line options are in server.cmd_opt, you should not modify it.
+After every simulation, group and parameter set is defined, Melissa Launcher uses this function to launch Melissa Server. The function takes a Server object for argument, and needs to set the server job ID in server.job_id. On a cluster the job ID is given by the batch scheduler. In your local machine, you can use the process ID. The server command line options are in server.cmd_opt and the path to the executable "melissa_server" is in server.path, you must use it and not modify it.
 
-    An example for a Slurm cluster:
+An example for a Slurm cluster:
 
 
-      import subprocess
+    import subprocess
 
-      def launch_server(server):
+    def launch_server(server):
           os.chdir(STUDY_OPTIONS['working_directory'])
           
           # create a job script
@@ -147,12 +155,13 @@ After every simulation, group and parameter set is defined, Melissa Launcher use
           (out, err) = proc.communicate()
           server.job_id = out.split()[-1]
 
-      USER_FUNCTIONS['launch_server'] = launch_server
+    USER_FUNCTIONS['launch_server'] = launch_server
             
+You can also have a ready-to-use job script. Simply parse it to add the server command line, and submit it in the function.
 
     USER_FUNCTIONS['launch_group'] (mandatory):
 
-    This function is used to launch simulations. The function takes a Group object for argument, and needs to set the group job ID in group.job_id. On a cluster the job ID is given by the batch scheduller. In your local machine, you can use the process ID. You have to copy the file called "server_name.txt" from the directory STUDY_OPTIONS['working_directory'] to the location where the simulations will run. The simulations will read it to retrieve the server node name in order to contact it.
+This function is used to launch simulations. The function takes a Group object for argument, and needs to set the group job ID in group.job_id. On a cluster the job ID is given by the batch scheduler. In your local machine, you can use the process ID. You have to copy the file called "server_name.txt" from the directory STUDY_OPTIONS['working_directory'] to the location where the simulations will run. The simulations will read it to retrieve the server node name in order to contact it.
 
     USER_FUNCTIONS['check_server_job'] (mandatory):
 
