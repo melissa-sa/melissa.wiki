@@ -68,34 +68,32 @@ The first Melissa function can be called before the main for loop. It has to be 
 * comm: the local MPI communicator
 * coupling: the coupling variable 
  
-
-.
+For Fortran compatibility, you have to pass the arguments by reference.
     
     melissa_init(field_name, &vect_size, &np, &me, &simu_id, &comm, &coupling);
     
 
-Inside the main loop, the result vector is updated by the conjgrad function. Send this updated vector to Melissa Server by calling melissa_send right after the conjgrad function. This function takes two arguments:
-
-* field_name: the name of the field sent
-* u: the vector to send to Melissa Server
-
+Inside the main loop, the result vector is updated by the conjgrad function. This is the moment we want to send the updated vector to Melissa Server. Call melissa_send right after the conjgrad function:
 
     conjgrad (&a[0], &f[0], &u[0], &nx, &ny, &epsilon, &i1, &in, &np,
               &me, &next, &previous, &fcomm);
-    melissa_send (field_name, u);
+    melissa_send (field_name, u); 
+
+This function takes two arguments:
+
+* field_name: the name of the field  to send to Melissa Server
+* u: the vector to send to Melissa Server
 
 After the main loop, call melissa_finalize to free Melissa structures and disconnect the simulations from the server. This function does not take any argument.
 
-    
     melissa_finalize();
     
-
-Link the code to the melissa_api library, and compile it.
+We are done with the solver instrumentation ! Link the code to the melissa_api library, and compile it.
 
 ## Launcher options
 
-In this section, we will use the options_base.py file available in install/share/examples/heat_example. At the end, we should obtain something close to the reference option.py file present in the same directory.
-as described in the Melissa Launcher section, this file must contain all the material needed by the launcher to handle the study.
+In this section, we will use the options.py template file available in install/share/melissa/launcher. At the end, we should obtain something close to the reference option.py file present in the directory install/share/melissa/examples/heat_example/local.
+This file must contain all the material needed by the launcher to handle the study.
 
 First, define all the values of the dictionaries STUDY_OPTIONS and MELISSA_STATS. Then, we will define at least the mandatory user functions.
 
@@ -104,7 +102,7 @@ The first one is USER_FUNCTIONS['draw_parameter_set']. It must return a Numpy ar
 The second one is USER_FUNCTIONS['launch_server']. It takes a server object as an argument, ans must set a job ID in the job_id attribute of this object. The server object has two most useful attributes, set by Melissa Launcher:
 
     path: the path to the Melissa Server executable
-    cmd_opt: the command line options to passs to Melissa Server.
+    cmd_opt: the command line options to pass to Melissa Server.
 
 On a cluster, you will call the batch script to launch the server. In that case, you will need to set the command in your script, call it from this function, and get the job ID.
 In your local machine, the job ID would be the PID of the main process. It should look like that:
@@ -120,20 +118,21 @@ In your local machine, the job ID would be the PID of the main process. It shoul
 
 The next function to define is USER_FUNCTIONS['launch_group']. It is used to launch simulations (or groups of simulatioin the case of Sobol' indices computation). It takes a group object as argument, and must set the job ID of the simulation (or group of simulations) in the attribute job_id of the group object. This object has three important attributes:
 
+
     simu_id
     rank
     param_set
 
 We distinguish two kinds of groups:
 
-    Single simulation group (general case): Every simulation has its own job. In this case, simu_id and rank are equivalents, and param_set is a numpy array of size STUDY_OPTIONS['nb_parameters'].
-    Sobol group: In the case of Sobol' indices computation, all the simulations of a Sobol' group must be in the same job. In that case, simu_id is a list of the simulation IDs inside the Sobol' group (the ones you will pass to melissa_init), and rank is the ID of the group. param_set is a list of size STUDY_OPTIONS['nb_parameters'] + 2 of numpy arrays of size STUDY_OPTIONS['nb_parameters'], corresponding to the n+2 sets of n parameters of the n+2 simulations of the Sobol' group.
+* Single simulation group (general case): Every simulation has its own job. In this case, simu_id and rank are equivalents, and param_set is a numpy array of size STUDY_OPTIONS['nb_parameters'].
+* Sobol group: In the case of Sobol' indices computation, all the simulations of a Sobol' group must be in the same job. In that case, simu_id is a list of the simulation IDs inside the Sobol' group (the ones you will pass to melissa_init), and rank is the ID of the group. param_set is a list of size STUDY_OPTIONS['nb_parameters'] + 2 of numpy arrays of size STUDY_OPTIONS['nb_parameters'], corresponding to the n+2 sets of n parameters of the n+2 simulations of the Sobol' group.
 
 Once we have set the job IDs of our jobs, we can use it to define the fault tolerance functions. In our case, we will use the same function for the server and the simulations. It takes a Job object as argument, and sets its status attribute to 0 if it is waiting to be scheduled, 1 if it is currently running, or 2 if it is not running anymore. In your local machine, a job will never be have a 0 status, because it is launched immediately when USER_FUNCTIONS['launch_group'] is called.
 
 USER_FUNCTIONS['cancel_job'] kills a given job. It takes a Job object in argument, and uses its attribute job_id to kill or cancel it. It does not return anything.
 
-Examples of all theses functions can be found in the file install/share/examples/heat_example/scripts/options_local.py. Remember that your option file must be called options.py.
+Examples of all theses functions can be found in the file install/share/melissa/examples/heat_example/local/options.py. Remember that your option file must be called options.py. In the heat_example directory, you can also find examples of heat examples for various batch schedulers.
 
 ## Run the study
 
