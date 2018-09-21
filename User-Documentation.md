@@ -5,16 +5,17 @@ On a cluster, all the simulations from a ensemble study run on their own indepen
 
 Melissa propose a three tier architecture, and is based on this client/server model.
 
-* Melissa Server: an independent parallel executable. It receives data from the simulations, updates iterative  statistics as soon as possible, then discard the processed data.
-* Melissa API: a shared library to be linked within the numerical simulation solver. It forwards simulation data to Melissa Server.
-* Melissa Launcher: A manager in charge of generating and overseeing the whole global sensitivity study.
+* **Melissa Server**: an independent parallel executable. It receives data from the simulations, updates iterative  statistics as soon as possible, then discard the processed data.
+* **Melissa API**: a shared library to be linked within the numerical simulation solver. It forwards simulation data to Melissa Server.
+* **Melissa Launcher**: A manager in charge of generating and overseeing the whole global sensitivity study.
 
 Melissa can be used within a C or Fortran code, with or without MPI. In this tutorial, we will focus on C with MPI. Basic knowledge of C, Python and MPI is expected, as well as the usage of a cluster with a batch scheduler.
 
-We will learn below how to use Melissa, from the instrumentation of the numerical solver to the management of a sensitivity analysis through a very simple example.
+We will learn below how to use Melissa, from the instrumentation of the numerical solver to the management of a sensitivity analysis.
 
 # Melissa API
 
+Before anything else, we have to plug Melissa in our solver.
 Melissa API is a shared library composed of three functions, to be integrated in the solver. They are the link between the simulations (clients) and the server. The three functions are as simple as:
 
 * melissa_init
@@ -161,20 +162,38 @@ You can also have a ready-to-use job script. Simply parse it to add the server c
 
     USER_FUNCTIONS['launch_group'] (mandatory):
 
-This function is used to launch simulations. The function takes a Group object for argument, and needs to set the group job ID in group.job_id. On a cluster the job ID is given by the batch scheduler. In your local machine, you can use the process ID. You have to copy the file called "server_name.txt" from the directory STUDY_OPTIONS['working_directory'] to the location where the simulations will run. The simulations will read it to retrieve the server node name in order to contact it.
+This function is used to launch simulations. The function takes a Group object for argument.
+The group object provides four important attributes:
+
+* rank: the rank of the group in the study
+* simu_id: the IDs of the simulations of the group in the study
+* param_set: the parameter sets of the simulations of the group
+* job_id: the ID of the group, used for fault-tolerance
+
+We distinguish three kinds of groups:
+
+* Single simulation (general case): Every simulation has its own job. In this case, `simu_id` and `rank` are equivalents, and `param_set` is a numpy array of size `STUDY_OPTIONS['nb_parameters']`.
+
+* Batch of simulations: Every simulation has its own job. In this case, `simu_id` and `rank` are equivalents, and `param_set` is a list of size `STUDY_OPTIONS['batch_size']` of numpy arrays of size `STUDY_OPTIONS['nb_parameters']`.
+The parameter `STUDY_OPTIONS['sampling_size']` must be a multiple of `STUDY_OPTIONS['batch_size']`. The `rank` attribute is the rank of the batch, and the `simu_id` attribute is a list of the simulation IDs of size `STUDY_OPTIONS['batch_size']`. The simulation ID to pass to `melissa_init` in the solver is always `simu_id`.
+
+* Sobol group: In the case of Sobol' indices computation, all the simulations of a Sobol' group must be in the same job. In that case, `simu_id` is a list of the simulation IDs inside the Sobol' group (the ones you will pass to `melissa_init`), and `rank` is the ID of the group. `param_set` is a list of size `STUDY_OPTIONS['nb_parameters'] + 2` of numpy arrays of size `STUDY_OPTIONS['nb_parameters']`, corresponding to the sets of n parameters of the n+2 simulations in the Sobol' group.
+
+In each case, all the simulations of a group must be in the same job. The function needs to set the group job ID in the job_id attribute.
+On a cluster the job ID is given by the batch scheduler. In your local machine, you can use the process ID. You have to copy the file called "server_name.txt" from the directory STUDY_OPTIONS['working_directory'] to the location where the simulations will run. The simulations will read it to retrieve the server node name in order to contact it.
 
     USER_FUNCTIONS['check_server_job'] (mandatory):
 
-    This function is called while the server is running. It checks the job's status in the scope of the fault tolerance mechanism. It takes a Job object for argument, and needs to set job.job_status to 1 if the job is still running, an to 2 otherwhise. A Server object inherites from Job, and the job ID is in job.job_id.
+This function is called while the server is running. It checks the job's status in the scope of the fault tolerance mechanism. It takes a Job object for argument, and needs to set job.job_status to 1 if the job is still running, an to 2 otherwhise. A Server object inherites from Job, and the job ID is in job.job_id.
 
     USER_FUNCTIONS['check_group_job'] (mandatory):
 
-    This function is called while a simulation is running. It checks the job's status in the scope of the fault tolerance mechanism. It takes a Job object for argument, and needs to set job.job_status to 1 if the job is still running, an to 2 otherwhise. A Simulation object inherites from Job, and the job ID is in job.job_id.
+This function is called while a simulation is running. It checks the job's status in the scope of the fault tolerance mechanism. It takes a Job object for argument, and needs to set job.job_status to 1 if the job is still running, an to 2 otherwhise. A Simulation object inherites from Job, and the job ID is in job.job_id.
 
     USER_FUNCTIONS['cancel_job'] (mandatory):
 
-    This function is called by the launcher when a job have to be canceled. It takes a Job object for argument, and kills it. The job ID is defined in job.job_id.
-    An example with a Slurm job:
+This function is called by the launcher when a job have to be canceled. It takes a Job object for argument, and kills it. The job ID is defined in job.job_id.
+An example with a Slurm job:
 
 
       import os
@@ -187,21 +206,21 @@ This function is used to launch simulations. The function takes a Group object f
 
     USER_FUNCTIONS['restart_server'] (optional):
 
-    This function have the same behavior as USER_FUNCTIONS['launch_server']. It is used to reboot the server in the case of a fault. If it is not defined, Melissa Launcher uses the launch_server function by default.
+This function have the same behavior as USER_FUNCTIONS['launch_server']. It is used to reboot the server in the case of a fault. If it is not defined, Melissa Launcher uses the launch_server function by default.
 
     USER_FUNCTIONS['restart_group'] (optional):
 
-    This function have the same behavior as USER_FUNCTIONS['launch_group']. It is used to reboot a simulation group in the case of a fault. If it is not defined, Melissa Launcher uses the USER_FUNCTIONS['launch_group'] function by default.
+This function have the same behavior as USER_FUNCTIONS['launch_group']. It is used to reboot a simulation group in the case of a fault. If it is not defined, Melissa Launcher uses the USER_FUNCTIONS['launch_group'] function by default.
 
     USER_FUNCTIONS['check_scheduler_load'] (optional):
 
-    Melissa Launcher calls this function right before launching each simulation job. If it returns False, the launcher will not launch the simulation. Instead, il will wait one second, check the fault tolerance mechanism, and then retry until this function returns True.
+Melissa Launcher calls this function right before launching each simulation job. If it returns False, the launcher will not launch the simulation. Instead, il will wait one second, check the fault tolerance mechanism, and then retry until this function returns True.
 
     USER_FUNCTIONS['postprocessing'] (optional):
 
-    This function is called once at the end of the study. It does nothing by default.
+This function is called once at the end of the study. It does nothing by default.
 
     USER_FUNCTIONS['finalize'] (optional):
 
-    The same as USER_FUNCTIONS['postprocessing']. 
+The same as USER_FUNCTIONS['postprocessing']. 
 
