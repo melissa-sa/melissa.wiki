@@ -124,7 +124,7 @@ We distinguish three kinds of groups:
 
 * Single simulation (general case): Every simulation has its own job. In this case, `simu_id` and `rank` are equivalents, and `param_set` is a numpy array of size `STUDY_OPTIONS['nb_parameters']`.
 
-* Batch of simulations: Every simulation has its own job. In this case, `simu_id` and `rank` are equivalents, and `param_set` is a list of size `STUDY_OPTIONS['batch_size']` of numpy arrays of size `STUDY_OPTIONS['nb_parameters']`.
+* Batch of simulations: Multiple simulations are launched in the same job. In this case, `simu_id` and `rank` are equivalents, and `param_set` is a list of size `STUDY_OPTIONS['batch_size']` of numpy arrays of size `STUDY_OPTIONS['nb_parameters']`.
 The parameter `STUDY_OPTIONS['sampling_size']` must be a multiple of `STUDY_OPTIONS['batch_size']`. The `rank` attribute is the rank of the batch, and the `simu_id` attribute is a list of the simulation IDs of size `STUDY_OPTIONS['batch_size']`. The simulation ID to pass to `melissa_init` in the solver is always `simu_id`.
 
 * Sobol group: In the case of Sobol' indices computation, all the simulations of a Sobol' group must be in the same job. In that case, `simu_id` is a list of the simulation IDs inside the Sobol' group (the ones you will pass to `melissa_init`), and `rank` is the ID of the group. `param_set` is a list of size `STUDY_OPTIONS['nb_parameters'] + 2` of numpy arrays of size `STUDY_OPTIONS['nb_parameters']`, corresponding to the sets of n parameters of the n+2 simulations in the Sobol' group.
