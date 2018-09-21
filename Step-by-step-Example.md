@@ -140,7 +140,7 @@ Remember that your option file must be called `options.py`. In the heat_example 
 To run a study with the heat equation solver, call the launcher with the path to your `options.py` file:
 
 
-  melissa_launcher <path/to/options.py>
+    melissa_launcher <path/to/options.py>
         
 
 The results will be in the directory `STATS`, in files of the form: `<field_name>_<stat>.<time_stamp>`
