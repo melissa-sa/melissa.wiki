@@ -243,6 +243,8 @@ Go to melissa directory and recompile in specific build and install directories,
 
 You are ready to launch a sensitivity analysis!
 
+### Run the study
+
 Go to the directory `/home/docker/melissa/Melissa/install-oardocker/share/melissa/example/heat_example/OAR` and run:
 
     melissa_launcher . &
