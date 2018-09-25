@@ -1,6 +1,6 @@
 ![MELISSA-logo](https://melissa-sa.github.io/src/Logotype_MELISSA/Logo_MELISSA_Couleur.png)
 
-# MELISSA: Modular External Library for In Situ Sensitivity Analysis
+# Modular External Library for In Situ Sensitivity Analysis
 
 ## Overview
 
