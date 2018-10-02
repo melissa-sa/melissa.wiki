@@ -49,10 +49,13 @@ Compilation, installation and environment variable setting from the Melissa root
 
 ## Testing
 
-The examples are built if CMake finds a Fortran compiler and if you enabeled the BUILD_EXAMPLES option. The examples are installed in install/share/melissa/examples. We will use the heat equation solver example to test the installation. From the install/share/melissa/examples/heat_example/local directory, run:
+The examples are built if CMake finds a Fortran compiler and if you enabeled the BUILD_EXAMPLES option. The examples are installed in install/share/melissa/examples. We will use the heat equation solver example to test the installation.
+To compile the solver, from the install/share/melissa/examples/heat_example/solver directory, run:
 
-
-  $ melissa_launcher .
+    cmake .
+    make
+    make install
+    melissa_launcher ../study_local
         
 
 It will launch a pre-configured sensitivity analysis. To see more details about this example, check the use case documentation.
