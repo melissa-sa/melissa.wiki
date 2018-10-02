@@ -44,7 +44,7 @@ Compilation, installation and environment variable setting from the Melissa root
     $ cmake ../source -DINSTALL_ZMQ=OFF
     $ make
     $ make install
-    $ source ../install/melissa_set_env.sh
+    $ source ../install/bin/melissa_set_env.sh
         
 
 ## Testing
