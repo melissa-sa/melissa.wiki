@@ -47,18 +47,20 @@ The examples are built if CMake finds a Fortran compiler and if you enabeled the
 To compile the solver from the install/share/melissa/examples/heat_example/solver directory, run:
 
 ```bash
-    cd ../install/share/melissa/examples/heat_example
-    cmake .
+    cd ../install/share/melissa/examples/heat_example/
+    mkdir build
+    cd build
+    cmake ../solver
     make
     make install
-    melissa_launcher ../study_local
+    cd ..
 ```    
-To start  the study: 
+To start  the study (from heat_example dir): 
 
 ```bash
-    melissa_launcher ../study_local
+    melissa_launcher  -o ./study_local/
 ```    
 The results of this sensitivity analysis are stored in:
 ```bash
-   ../study_local/STATS
+   ./study_local/STATS
 ```   
