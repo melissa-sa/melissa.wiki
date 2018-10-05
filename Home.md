@@ -4,7 +4,7 @@
 
 ## Overview
 
-Melissa is an in situ solution for sensitivity analysis.
+Melissa is an in transit solution for large scale sensitivity analysis.
 It implements iterative algorithms to compute spatio-temporal statistic fields over results of large scale sensitivity studies. Melissa is built around two key concepts: iterative statistics algorithms and asynchronous client/server model for data transfer. Simulation outputs are never stored on disc. They are sent by the simulations to a parallel server, which agregate them to the statistic fields in an iterative fashion, and then trow them away. This allows to compute statistics maps on every mesh element for every timestep on a full scale study.
 Large sensitivity studies
 
@@ -18,11 +18,13 @@ Novel approaches are required. In situ and in transit processing emerged as a so
 
 ## Melissa Workflow
 
-Melissa rely on a client/server architecture, composed of three main modules:
+![Melissa workflow on a cluster](https://melissa-sa.github.io/src/workflow.png)
+
+Melissa relies on a client/server architecture, composed of three main modules:
 
 * Melissa Server: an independent parallel executable. It receives data from the simulations, updates iterative statistics as soon as possible, then trow data away.
 * Melissa API: a shared library to be linked within the simulation code. It forwards simulation data to Melissa Server. The simulations of the sensitivity analysis become the clients of Melissa Server.
 * Melissa Launcher: A Python script in charge of generating and driving the whole global sensitivity analysis.
 
-![Melissa workflow on a cluster](https://melissa-sa.github.io/src/workflow.png)
+
 
