@@ -18,44 +18,40 @@ Download Melissa sources [here](https://github.com/melissa-sa/melissa).
 ## CMake Options
 
 Most usefull CMake options:
-
-    -DCMAKE_INSTALL_PREFIX (default: '../install')
-    Melissa install directory.
-    -DBUILD_WITH_MPI (default: ON)
-    Enable MPI.
-    -DBUILD_WITH_OpenMP (default: OFF)
-    Enable OpenMP for Melissa Server.
-    -DINSTALL_ZMQ (default: OFF)
-    Enable CMake to install ZeroMQ.
-    -DBUILD_DOCUMENTATION (default: OFF)
-    If Doxygen is found, build the Doxygen documentation.
-    -DBUILD_EXAMPLES (default: ON)
-    Compile examples.
-    -DBUILD_TESTING (default: ON)
-    Build Melissa tests. They can be run with "make test" or "ctest".
+```cmake
+    -DCMAKE_INSTALL_PREFIX (default: '../install')    ->  Melissa install directory.
+    -DBUILD_WITH_MPI (default: ON)                    ->  Enable MPI.
+    -DBUILD_WITH_OpenMP (default: OFF)                ->  Enable OpenMP for Melissa Server.
+    -DINSTALL_ZMQ (default: OFF)                      ->  Allows CMake to install ZeroMQ.
+    -DBUILD_DOCUMENTATION (default: OFF)              ->  If Doxygen is found, build the Doxygen documentation.
+    -DBUILD_EXAMPLES (default: ON)                    ->  Compile examples.
+    -DBUILD_TESTING (default: ON)                     ->  Build Melissa tests. They can be run with "make test" or "ctest".
+```
 
 ## Compile and Install
 
-Compilation, installation and environment variable setting from the Melissa root directory:
+Compilation, installation and environnent variable setting from the Melissa root directory:
 
-
-    $ mkdir build
-    $ cd build
-    $ cmake ../source -DINSTALL_ZMQ=OFF
-    $ make
-    $ make install
-    $ source ../install/bin/melissa_set_env.sh
-        
+```bash
+    mkdir build
+    cd build
+    cmake ../source -DINSTALL_ZMQ=OFF
+    make
+    make install
+    source ../install/bin/melissa_set_env.sh
+```
 
 ## Testing
 
 The examples are built if CMake finds a Fortran compiler and if you enabeled the BUILD_EXAMPLES option. The examples are installed in install/share/melissa/examples. We will use the heat equation solver example to test the installation.
 To compile the solver, from the install/share/melissa/examples/heat_example/solver directory, run:
 
+```bash
+    cd ../install/share/melissa/examples/heat_example
     cmake .
     make
     make install
     melissa_launcher ../study_local
-        
+```    
 
 It will launch a pre-configured sensitivity analysis. To see more details about this example, check the use case documentation.
