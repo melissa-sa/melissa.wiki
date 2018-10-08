@@ -2,10 +2,7 @@
 
 # Modular External Library for In Situ Sensitivity Analysis
 
-![Melissa workflow Overview](https://melissa-sa.github.io/src/workflow.png)
-
-
-
+![Melissa workflow Overview](https://github.com/melissa-sa/melissa/wiki/Fig/melissa_framework2.png)
 
 
 
