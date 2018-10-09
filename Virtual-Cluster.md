@@ -93,7 +93,7 @@ You are now on the cluster frontend. If you shared the Melissa folder like shown
 ```
 /home/docker/melissa
 ```
-## Compile the study for the Virtual Cluster
+## Compile the Study for the Virtual Cluster
 
 Go to melissa directory and recompile in specific build and install directories, to avoid  mixing  it with your local host install: 
 
@@ -106,7 +106,7 @@ Go to melissa directory and recompile in specific build and install directories,
 
 You are ready to launch a sensitivity analysis!
 
-## Run the study
+## Run the Study
 
 Go to the installed heat example directory in the OAR specific directory:
 ```
