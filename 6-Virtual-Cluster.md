@@ -15,7 +15,7 @@ It relies on [OAR-docker](https://oar.imag.fr/wiki:oar-docker). And so far only 
 Go  into the directory 
 
 ```
-share/melissa/examples/heat_example/OAR
+share/melissa/examples/heat_example/study_OAR
 ```
 
 ### Docker Installation
