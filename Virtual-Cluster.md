@@ -110,7 +110,7 @@ You are ready to launch a sensitivity analysis!
 
 Go to the installed heat example directory in the OAR specific directory:
 ```
-/home/docker/melissa/Melissa/install-oardocker/share/melissa/example/heat_example/OAR
+/home/docker/melissa/Melissa/install-oardocker/share/melissa/example/heat_example/study_OAR
 ```
 and run:
 
