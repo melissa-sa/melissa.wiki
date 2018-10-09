@@ -93,7 +93,8 @@ You are now on the cluster frontend. If you shared the Melissa folder like shown
 ```
 /home/docker/melissa
 ```
-## Compile the Study for the Virtual Cluster
+
+## Compile Melissa  for the Virtual Cluster
 
 Go to melissa directory and recompile in specific build and install directories, to avoid  mixing  it with your local host install: 
 
@@ -104,13 +105,28 @@ Go to melissa directory and recompile in specific build and install directories,
     make install
     source ../install-oardocker/bin/melissa_set_env.sh
 
-You are ready to launch a sensitivity analysis!
+## Compile the Study for the Virtual Cluster
+
+
+Compile the heat example solver:
+
+```bash
+    cd /home/docker/melissa/Melissa/install-oardocker/share/melissa/example/heat_example/
+    mkdir build
+    cd build
+    cmake ../solver
+    make
+    make install
+    cd ..
+```    
+
+You are ready to launch a sensitivity analysis !
 
 ## Run the Study
 
 Go to the installed heat example directory in the OAR specific directory:
 ```
-/home/docker/melissa/Melissa/install-oardocker/share/melissa/example/heat_example/study_OAR
+cd /home/docker/melissa/Melissa/install-oardocker/share/melissa/example/heat_example/study_OAR
 ```
 and run:
 
