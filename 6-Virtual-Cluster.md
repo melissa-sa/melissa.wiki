@@ -111,13 +111,13 @@ Go to melissa directory and recompile in specific build and install directories,
 Compile the heat example solver:
 
 ```bash
-    cd /home/docker/melissa/Melissa/install-oardocker/share/melissa/examples/heat_example/
-    mkdir build
-    cd build
-    cmake ../solver
-    make
-    make install
-    cd ..
+cd /home/docker/melissa/Melissa/install-oardocker/share/melissa/examples/heat_example/
+mkdir build
+cd build
+cmake ../solver
+make
+make install
+cd ..
 ```    
 
 You are ready to launch a sensitivity analysis !
