@@ -95,7 +95,7 @@ You are now on the cluster frontend. If you shared the Melissa folder like shown
 ```
 ## Compile the study for the Virtual Cluster
 
-Go to melissa directory and recompile in specific build and install directories, to not mix it with your host install: 
+Go to melissa directory and recompile in specific build and install directories, to avoid  mixing  it with your local host install: 
 
     cd ~/melissa/Melissa
     mkdir build-oardocker
