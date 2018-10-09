@@ -114,7 +114,7 @@ Go to the installed heat example directory in the OAR specific directory:
 ```
 and run:
 
-    melissa_launcher . &
+    melissa_launcher -o options.py &
 
 To monitor job execution:
 
