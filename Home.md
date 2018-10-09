@@ -18,16 +18,17 @@ large scale supercomputers.  Largest runs so far involved up to 30k core, execut
 Melissa  comes with iterative algorithms for computing the average, variance and co-variance, skewness, kurtosis, max, min, threshold exceedance, quantile and Sobol' indices, and can easily be extended with new algorithms. 
 
 
+
 ## Melissa Workflow
 
 Melissa relies on a client/server architecture, composed of three main modules:
 
-* Melissa Server: an independent parallel executable. It receives data from the simulations, updates iterative statistics as soon as possible, then trow data away.
+* Melissa Server: an independent parallel executable. It receives data from the simulations, updates iterative statistics as soon as possible, then throw data away.
 * Melissa API: a shared library to be linked within the simulation code. It forwards simulation data to Melissa Server. The simulations of the sensitivity analysis become the clients of Melissa Server.
 * Melissa Launcher: A Python script in charge of generating and driving the whole global sensitivity analysis.
 
 
-
+For a more detailed presentation about Melissa concepts  and architecture refer to our [SC'17 Publication](https://hal.archives-ouvertes.fr/hal-01607479)
 
 
 
