@@ -53,7 +53,7 @@ variables:
 * comm: the local MPI communicator
 * coupling: The way of coupling simulations in Sobol' groups. Macro defined by Melissa:
     * MELISSA_COUPLING_ZMQ: Coupling with ZeroMQ
-    * MELISSA_COUPLING_MPI: Coupling with MPI. Simulation code must suport MPMD mode.
+    * MELISSA_COUPLING_MPI: Coupling with MPI. Simulation code must support MPMD mode.
     * MELISSA_COUPLING_FLOWVR: Coupling with FlowVR. FlowVR must be installed.
     * MELISSA_COUPLING_DEFAULT: Coupling with the default method (ZeroMQ for now).
 
@@ -86,7 +86,7 @@ Prototype:
 Once the simulations are instrumented, they can be managed by Melissa.
 Melissa Launcher can supervise the whole sensitivity analysis, as long as it knows how to interact with the machine and the solver. These informations are very specific to each environment.
 That's why each user have to provide Melissa the tools to launch the simulations, to check their behavior, and other useful operations, described in more details later in this page.
-This is done by giving the launcher some functions and variables through a python file. The file must be called options.py. An empty template of this file is provided in share/melissa/launcher/options.py. It is not only a configuration file: it contains functions that will be loaded and executed by the launcher. The options supported by Melissa are predefined in this file. You must copy this file and modify it to meet your needs. There are three sets of variables to define, as dictionaries.
+This is done by giving the launcher some functions and variables through a python file. The file is usually called options.py. An empty template of this file is provided in share/melissa/launcher/options.py. This is not only a configuration file: it contains functions that will be loaded and executed by the launcher. The options supported by Melissa are predefined in this file. You must copy this file and modify it to meet your needs. There are three sets of variables to define, as dictionaries.
 
 * STUDY_OPTIONS: sets the parameters of the sensitivity study. They will be used by the launcher to generate its internal structures for the study management.
 * MELISSA_STATS: contains booleans used to activate (or not) the iterative statistics.
@@ -172,14 +172,14 @@ The group object provides four important attributes:
 
 We distinguish three kinds of groups:
 
-* Single simulation (general case): Every simulation has its own job. In this case, `simu_id` and `rank` are equivalents, and `param_set` is a numpy array of size `STUDY_OPTIONS['nb_parameters']`.
+* Single simulation (general case): Each simulation runs in its own job. In this case, `simu_id` and `rank` are equivalents, and `param_set` is a numpy array of size `STUDY_OPTIONS['nb_parameters']`.
 
-* Batch of simulations: Every simulation has its own job. In this case, `simu_id` and `rank` are equivalents, and `param_set` is a list of size `STUDY_OPTIONS['batch_size']` of numpy arrays of size `STUDY_OPTIONS['nb_parameters']`.
+* Batch of simulations:  Run a batch of simulations in each job. In this case, `simu_id` and `rank` are equivalents, and `param_set` is a list of size `STUDY_OPTIONS['batch_size']` of numpy arrays of size `STUDY_OPTIONS['nb_parameters']`.
 The parameter `STUDY_OPTIONS['sampling_size']` must be a multiple of `STUDY_OPTIONS['batch_size']`. The `rank` attribute is the rank of the batch, and the `simu_id` attribute is a list of the simulation IDs of size `STUDY_OPTIONS['batch_size']`. The simulation ID to pass to `melissa_init` in the solver is always `simu_id`.
 
-* Sobol group: In the case of Sobol' indices computation, all the simulations of a Sobol' group must be in the same job. In that case, `simu_id` is a list of the simulation IDs inside the Sobol' group (the ones you will pass to `melissa_init`), and `rank` is the ID of the group. `param_set` is a list of size `STUDY_OPTIONS['nb_parameters'] + 2` of numpy arrays of size `STUDY_OPTIONS['nb_parameters']`, corresponding to the sets of n parameters of the n+2 simulations in the Sobol' group.
+* Sobol group: In the case of Sobol' indices computation, all the simulations of a Sobol' group run in the same job. In that case, `simu_id` is a list of the simulation IDs inside the Sobol' group (the ones you will pass to `melissa_init`), and `rank` is the ID of the group. `param_set` is a list of size `STUDY_OPTIONS['nb_parameters'] + 2` of numpy arrays of size `STUDY_OPTIONS['nb_parameters']`, corresponding to the sets of n parameters of the n+2 simulations in the Sobol' group.
 
-In each case, all the simulations of a group must be in the same job. The function needs to set the group job ID in the job_id attribute.
+In each all cases, all simulations from the same group must run in the same job. The function needs to set the group job ID in the job_id attribute.
 On a cluster the job ID is given by the batch scheduler. In your local machine, you can use the process ID. You have to copy the file called "server_name.txt" from the directory STUDY_OPTIONS['working_directory'] to the location where the simulations will run. The simulations will read it to retrieve the server node name in order to contact it.
 
     USER_FUNCTIONS['check_server_job'] (mandatory):
