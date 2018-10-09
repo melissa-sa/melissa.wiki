@@ -1,5 +1,3 @@
-# Virtual Cluster 
-
 ## Motivation: Running Melissa on a Virtual Cluster
 
 We show here how to setup a virtual cluster on your local machine, and how to run 
