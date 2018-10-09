@@ -65,9 +65,9 @@ The image is initialized in
 
 As the minimal Debian does not come with some dependencies needed by Melissa, we provide a Melissa
 compliant Dockerfile to replace the base Dockerfile of the images.  Copy this file to the base image:
-
+```
 cp ./scripts/Dockerfile .oardocker/images/base/Dockerfile
-
+```
 Now build the image:
 
     oardocker build
