@@ -140,3 +140,15 @@ At the end of the study, the results are in
 ```
 /home/docker/melissa/Melissa/install-oardocker/share/melissa/examples/heat_example/OAR/STATS
 ```
+
+## Monitoring tools
+
+You can see the status of your virtual cluster in your favorite web browser using the Monica web service:
+
+```
+http://localhost:40080/monika/
+```
+And the Gantt chart of the jobs using the Drawgantt tool:
+```
+http://localhost:40080/drawgantt-svg/
+```
