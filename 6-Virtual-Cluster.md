@@ -98,12 +98,14 @@ You are now on the cluster frontend. If you shared the Melissa folder like shown
 
 Go to melissa directory and recompile in specific build and install directories, to avoid  mixing  it with your local host install: 
 
-    cd ~/melissa/Melissa
-    mkdir build-oardocker
-    cd build-oardocker
-    cmake ../source -DBUILD_DOCUMENTATION=OFF -DINSTALL_ZMQ=ON -DCMAKE_INSTALL_PREFIX=/home/docker/melissa/Melissa/install-oardocker
-    make install
-    source ../install-oardocker/bin/melissa_set_env.sh
+```bash
+cd ~/melissa/Melissa
+mkdir build-oardocker
+cd build-oardocker
+cmake ../source -DBUILD_DOCUMENTATION=OFF -DINSTALL_ZMQ=ON -DCMAKE_INSTALL_PREFIX=/home/docker/melissa/Melissa/install-oardocker
+make install
+source ../install-oardocker/bin/melissa_set_env.sh
+```    
 
 ## Compile the Study for the Virtual Cluster
 
