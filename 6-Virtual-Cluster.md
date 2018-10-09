@@ -111,7 +111,7 @@ Go to melissa directory and recompile in specific build and install directories,
 Compile the heat example solver:
 
 ```bash
-    cd /home/docker/melissa/Melissa/install-oardocker/share/melissa/example/heat_example/
+    cd /home/docker/melissa/Melissa/install-oardocker/share/melissa/examples/heat_example/
     mkdir build
     cd build
     cmake ../solver
@@ -126,7 +126,7 @@ You are ready to launch a sensitivity analysis !
 
 Go to the installed heat example directory in the OAR specific directory:
 ```
-cd /home/docker/melissa/Melissa/install-oardocker/share/melissa/example/heat_example/study_OAR
+cd /home/docker/melissa/Melissa/install-oardocker/share/melissa/examples/heat_example/study_OAR
 ```
 and run:
 
@@ -138,5 +138,5 @@ To monitor job execution:
 
 At the end of the study, the results are in 
 ```
-/home/docker/melissa/Melissa/install-oardocker/share/melissa/example/heat_example/OAR/STATS
+/home/docker/melissa/Melissa/install-oardocker/share/melissa/examples/heat_example/OAR/STATS
 ```
