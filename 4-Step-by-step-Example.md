@@ -7,8 +7,9 @@ Before starting, we advise you to read the user documentation page.
 
 To use the Melissa functions, we first have to include `melissa_api.h` at the beginning of the code.
 
-
+```c
     #include <melissa_api.h>
+```
         
 
 Before calling Melissa functions in the code, we have to define a way to pass the simulation ID to the solver. Melissa Server will need it to identify which simulation sent the data.
@@ -20,6 +21,7 @@ In the case of Sobol' indices computation, we must also define the way simulatio
 The solver can take from one to five input parameters, stored in five doubles. The code to get the input parameters looks like this:
 
 
+```c
     int simu_id  = 0;
     int coupling = MELISSA_COUPLING_DEFAULT;
     double param[5];
@@ -40,6 +42,7 @@ The solver can take from one to five input parameters, stored in five doubles. T
            param[n] = strtod(argv[n+3], NULL);
         }
     }
+```
         
 
 In general, if all the simulations in a Sobol' group can easily be launched in a single MPMD MPI call, we can use the "MELISSA_COUPLING_MPI" coupling mechanism. Links between simulations will be MPI communications in that case. Otherwise, if the simulation relies on MPI_COMM_WORLD for MPI routines or is not MPI at all, simulations have to be connected via ZeroMQ. This is the default coupling mechanism, called "MELISSA_COUPLING_ZMQ".
@@ -47,16 +50,18 @@ A third coupling mechanism is also available if you have the FlowVR software ins
 In the heat solver, we can easily split MPI communicator, so we will use "MELISSA_COUPLING_MPI". We split MPI_COMM_WORLD by simulation in the simulation group:
 
 
+```c
     int *appnum, info;
     MPI_Comm_get_attr(MPI_COMM_WORLD, MPI_APPNUM, &appnum, &info);
     MPI_Comm_split(MPI_COMM_WORLD, *appnum, me, &comm);
-        
+```     
 
 We also need to give a "name" to the computed field. It must be the same name you will put in `STUDY_OPTIONS['field_names']`.
 
 
+```c
     char *field_name = "heat1";
-        
+```   
 
 The first Melissa function can be called before the main "for" loop. It has to be called exactly once by process and by field. It takes seven arguments:
 
@@ -69,15 +74,18 @@ The first Melissa function can be called before the main "for" loop. It has to b
 * coupling: the coupling variable 
  
 For Fortran compatibility, we have to pass the arguments by reference.
-    
+  
+```c
     melissa_init(field_name, &vect_size, &np, &me, &simu_id, &comm, &coupling);
-    
+```  
 
 Inside the main loop, the result vector is updated by the conjgrad function. This is at this moment that we want to send the updated vector to Melissa Server. We call melissa_send right after the conjgrad function:
 
+```c
     conjgrad (&a[0], &f[0], &u[0], &nx, &ny, &epsilon, &i1, &in, &np,
               &me, &next, &previous, &fcomm);
     melissa_send (field_name, u); 
+```
 
 This function takes two arguments:
 
@@ -86,12 +94,16 @@ This function takes two arguments:
 
 After the main loop, we call `melissa_finalize` to free Melissa structures and disconnect the simulations from the server. This function does not take any argument.
 
+```c
     melissa_finalize();
+```
     
 We are done with the solver instrumentation ! In the solver folder, you will find a CMakeFile.txt to compile the  solver. Simply do:
 
-    cmake .
-    make_install
+```bash
+cmake .
+make_install
+```
 
 This CMakeFile.txt can be a base for your own application.
 
@@ -145,9 +157,9 @@ Remember that your option file must be called `options.py`. In the heat_example 
 
 To run a study with the heat equation solver, call the launcher with the path to your `options.py` file:
 
-
-    melissa_launcher -o <path/to/options.py>
-        
+```bash
+melissa_launcher -o <path/to/options.py>
+ ```       
 
 The results will be in the directory `STATS`, in files of the form: `<field_name>_<stat>.<time_stamp>`
 For example, the variance of the field "heat" at the first timestep is stored in: heat_variance.001
