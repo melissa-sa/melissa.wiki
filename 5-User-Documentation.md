@@ -24,8 +24,9 @@ Melissa API is a shared library composed of three functions, to be integrated in
 
 In order to use these functions, you have to link melissa_api.so and include melissa_api.h to your solver.
 
-
-    #include <melissa_api.h>
+```c
+#include <melissa_api.h>
+```
 
 We will now explain how to use each one of these functions.        
 
@@ -35,13 +36,15 @@ This function must be called once for every scalar field to send to Melissa Serv
 
 Prototype:
 
-    void melissa_init(const char *field_name,
-                      const int  *local_vect_size,
-                      const int  *comm_size,
-                      const int  *rank,
-                      const int  *simu_id,
-                      MPI_Comm   *comm,
-                      const int  *coupling);
+```c
+void melissa_init(const char *field_name,
+                  const int  *local_vect_size,
+                  const int  *comm_size,
+                  const int  *rank,
+                  const int  *simu_id,
+                  MPI_Comm   *comm,
+                  const int  *coupling);
+```
         
 
 variables:
@@ -63,8 +66,10 @@ This function must be called at each time step that needs to be sent to Melissa 
 
 Prototype:
 
-    void melissa_send(const char *field_name,
-                      double     *send_vect);
+```c
+void melissa_send(const char *field_name,
+                  double     *send_vect);
+```
         
 
 variables:
@@ -79,7 +84,9 @@ It must be called only once, at the end of the solver, before MPI_Finalize.
 
 Prototype:
 
-    void melissa_finalize();
+```c
+void melissa_finalize();
+```
 
 # Melissa Launcher
 
@@ -105,62 +112,74 @@ The launcher sees simulations as "groups". In the case of classical statistics (
 All the user defined functions must be callable from the option.py file.
 The function pointers are stored in the USER_FUNCTIONS dictionary. Examples of these functions are given in the [step-by-step example](https://github.com/melissa-sa/melissa/wiki/Step-by-step-Example).
 
-    USER_FUNCTIONS['create_study'] (optional)
+```python
+USER_FUNCTIONS['create_study'] # (optional)
+```
 
 This function is called only once, before starting the study. It is called from the directory set in STUDY_OPTIONS['working_directory']
 
 You can use this function to create a folder tree, copy files, compile code, etc.
 
-    USER_FUNCTIONS['draw_parameter_set'] (mandatory):
+```python
+USER_FUNCTIONS['draw_parameter_set'] # (mandatory):
+```
 
 This function is used by Melissa launcher to draw simulations parameter sets. It must return a Numpy array of floats of the size STUDY_OPTIONS['nb_parameters']
 
-    USER_FUNCTIONS['create_group'] (optional):
+```python
+USER_FUNCTIONS['create_group'] # (optional):
+```
 
 This function is called once for each group in the study, before launching the study. Its behavior is the same as USER_FUNCTIONS['create_study'].
 
-    USER_FUNCTIONS['launch_server'] (mandatory):
+```python
+USER_FUNCTIONS['launch_server'] # (mandatory):
+```
 
 After every simulation, group and parameter set is defined, Melissa Launcher uses this function to launch Melissa Server. The function takes a Server object for argument, and needs to set the server job ID in server.job_id. On a cluster the job ID is given by the batch scheduler. In your local machine, you can use the process ID. The server command line options are in server.cmd_opt and the path to the executable "melissa_server" is in server.path, you must use it and not modify it.
 
 An example for a Slurm cluster:
 
 
-    import subprocess
+```python
+import subprocess
 
-    def launch_server(server):
-          os.chdir(STUDY_OPTIONS['working_directory'])
+def launch_server(server):
+      os.chdir(STUDY_OPTIONS['working_directory'])
+      
+      # create a job script
+      file=open("run_server.sh", "w")
+      content  = "#!/bin/bash \n"
+      content += "# Example with Slurm \n"
+      content += "#SBATCH -N 4 \n"
+      content += "#SBATCH --job-name=Melissa_server \n"
+      content += "mkdir stats${SLURM_JOB_ID}.resu \n"
+      content += "cd stats${SLURM_JOB_ID}.resu \n"
+      content += "mpirun "+server.path+"/server "+server.cmd_opt+" & \n"
+      content += "wait %1 \n"
+      content += "cd "+STUDY_OPTIONS['working_directory']+" \n"
+      file.write(content)
+      file.close()
           
-          # create a job script
-          fichier=open("run_server.sh", "w")
-          contenu  = "#!/bin/bash \n"
-          contenu  = "# Example with Slurm \n"
-          contenu += "#SBATCH -N 4 \n"
-          contenu += "#SBATCH --job-name=Melissa_server \n"
-          contenu += "mkdir stats${SLURM_JOB_ID}.resu \n"
-          contenu += "cd stats${SLURM_JOB_ID}.resu \n"
-          contenu += "mpirun "+server.path+"/server "+server.cmd_opt+" & \n"
-          contenu += "wait %1 \n"
-          contenu += "cd "+workdir+" \n"
-          fichier.write(contenu)
-          fichier.close()
-          
-          # run the job script
-          proc = subprocess.Popen('sbatch "./run_server.sh"',
-                                  stdout=subprocess.PIPE,
-                                  stderr=subprocess.PIPE,
-                                  shell=True,
-                                  universal_newlines=True)
+      # run the job script
+      proc = subprocess.Popen('sbatch "./run_server.sh"',
+                              stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE,
+                              shell=True,
+                              universal_newlines=True)
                                   
-          # get the job ID
-          (out, err) = proc.communicate()
-          server.job_id = out.split()[-1]
+      # get the job ID
+      (out, err) = proc.communicate()
+      server.job_id = out.split()[-1]
 
-    USER_FUNCTIONS['launch_server'] = launch_server
+USER_FUNCTIONS['launch_server'] = launch_server
+```
             
 You can also have a ready-to-use job script. Simply parse it to add the server command line, and submit it in the function.
 
-    USER_FUNCTIONS['launch_group'] (mandatory):
+```python
+USER_FUNCTIONS['launch_group'] # (mandatory):
+```
 
 This function is used to launch simulations. The function takes a Group object for argument.
 The group object provides four important attributes:
@@ -182,45 +201,63 @@ The parameter `STUDY_OPTIONS['sampling_size']` must be a multiple of `STUDY_OPTI
 In each all cases, all simulations from the same group must run in the same job. The function needs to set the group job ID in the job_id attribute.
 On a cluster the job ID is given by the batch scheduler. In your local machine, you can use the process ID. You have to copy the file called "server_name.txt" from the directory STUDY_OPTIONS['working_directory'] to the location where the simulations will run. The simulations will read it to retrieve the server node name in order to contact it.
 
-    USER_FUNCTIONS['check_server_job'] (mandatory):
+```python
+USER_FUNCTIONS['check_server_job'] # (mandatory):
+```
 
-This function is called while the server is running. It checks the job's status in the scope of the fault tolerance mechanism. It takes a Job object for argument, and needs to set job.job_status to 1 if the job is still running, an to 2 otherwhise. A Server object inherites from Job, and the job ID is in job.job_id.
+This function is called while the server is running. It checks the job's status in the scope of the fault tolerance mechanism. It takes a Job object for argument, and needs to set job.job_status to 1 if the job is still running, an to 2 otherwise. A Server object inherits from Job, and the job ID is in job.job_id.
 
-    USER_FUNCTIONS['check_group_job'] (mandatory):
+```python
+USER_FUNCTIONS['check_group_job'] # (mandatory):
+```
 
-This function is called while a simulation is running. It checks the job's status in the scope of the fault tolerance mechanism. It takes a Job object for argument, and needs to set job.job_status to 1 if the job is still running, an to 2 otherwhise. A Simulation object inherites from Job, and the job ID is in job.job_id.
+This function is called while a simulation is running. It checks the job's status in the scope of the fault tolerance mechanism. It takes a Job object for argument, and needs to set job.job_status to 1 if the job is still running, an to 2 otherwise. A Simulation object inherits from Job, and the job ID is in job.job_id.
 
-    USER_FUNCTIONS['cancel_job'] (mandatory):
+```python
+USER_FUNCTIONS['cancel_job'] # (mandatory):
+```
 
 This function is called by the launcher when a job have to be canceled. It takes a Job object for argument, and kills it. The job ID is defined in job.job_id.
 An example with a Slurm job:
 
 
-      import os
+```python
+import os
       
-      def cancel_job(job):
-          os.system('scancel '+job.job_id)
+def cancel_job(job):
+    os.system('scancel '+job.job_id)
           
-      USER_FUNCTIONS['cancel_job'] = cancel_job
+USER_FUNCTIONS['cancel_job'] = cancel_job
+```
             
 
-    USER_FUNCTIONS['restart_server'] (optional):
+```python
+USER_FUNCTIONS['restart_server'] # (optional):
+```
 
 This function have the same behavior as USER_FUNCTIONS['launch_server']. It is used to reboot the server in the case of a fault. If it is not defined, Melissa Launcher uses the launch_server function by default.
 
-    USER_FUNCTIONS['restart_group'] (optional):
+```python
+USER_FUNCTIONS['restart_group'] # (optional):
+```
 
 This function have the same behavior as USER_FUNCTIONS['launch_group']. It is used to reboot a simulation group in the case of a fault. If it is not defined, Melissa Launcher uses the USER_FUNCTIONS['launch_group'] function by default.
 
-    USER_FUNCTIONS['check_scheduler_load'] (optional):
+```python
+USER_FUNCTIONS['check_scheduler_load'] # (optional):
+```
 
 Melissa Launcher calls this function right before launching each simulation job. If it returns False, the launcher will not launch the simulation. Instead, il will wait one second, check the fault tolerance mechanism, and then retry until this function returns True.
 
-    USER_FUNCTIONS['postprocessing'] (optional):
+```python
+USER_FUNCTIONS['postprocessing'] # (optional):
+```
 
 This function is called once at the end of the study. It does nothing by default.
 
-    USER_FUNCTIONS['finalize'] (optional):
+```python
+USER_FUNCTIONS['finalize'] # (optional):
+```
 
 The same as USER_FUNCTIONS['postprocessing']. 
 
