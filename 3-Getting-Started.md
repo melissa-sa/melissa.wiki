@@ -19,13 +19,12 @@ Download Melissa sources [here](https://github.com/melissa-sa/melissa).
 
 Most usefull CMake options:
 ```cmake
-    -DCMAKE_INSTALL_PREFIX (default: '../install')    ->  Melissa install directory.
-    -DBUILD_WITH_MPI (default: ON)                    ->  Enable MPI.
-    -DBUILD_WITH_OpenMP (default: OFF)                ->  Enable OpenMP for Melissa Server.
-    -DINSTALL_ZMQ (default: OFF)                      ->  Allows CMake to install ZeroMQ.
-    -DBUILD_DOCUMENTATION (default: OFF)              ->  If Doxygen is found, build the Doxygen documentation.
-    -DBUILD_EXAMPLES (default: ON)                    ->  Compile examples.
-    -DBUILD_TESTING (default: ON)                     ->  Build Melissa tests. They can be run with "make test" or "ctest".
+-DCMAKE_INSTALL_PREFIX (default: '../install')    ->  Melissa install directory.
+-DBUILD_WITH_MPI (default: ON)                    ->  Enable MPI.
+-DBUILD_WITH_OpenMP (default: OFF)                ->  Enable OpenMP for Melissa Server.
+-DINSTALL_ZMQ (default: OFF)                      ->  Allows CMake to install ZeroMQ.
+-DBUILD_DOCUMENTATION (default: OFF)              ->  If Doxygen is found, build the Doxygen documentation.
+-DBUILD_TESTING (default: ON)                     ->  Build Melissa tests. They can be run with "make test" or "ctest".
 ```
 
 ## Compile and Install
