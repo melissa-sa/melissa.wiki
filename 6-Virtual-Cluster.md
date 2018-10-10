@@ -14,67 +14,86 @@ It relies on [OAR-docker](https://oar.imag.fr/wiki:oar-docker). And so far only 
 
 Go  into the directory 
 
-```
+```bash
 share/melissa/examples/heat_example/study_OAR
 ```
 
 ### Docker Installation
 
-    sudo apt-get install docker.io 
+```bash
+sudo apt-get install docker.io 
+```
 
 Add your user to the docker group:
 
-    sudo usermod -aG docker $USER
+```bash
+sudo usermod -aG docker $USER
+```
    
 logout/login for  the changes to be activated.
 
 To check the groups your user id is associated to:
 
-    id
+```bash
+id
+```
 
 ### Oar-docker Installation
 
 Oar-docker requires Python 3.5 or higher.
 To get the correct Python environment we advice to rely on virtualenv:
 
-    virtualenv -p python3.5 env3.5
+```bash
+virtualenv -p python3.5 env3.5
+```
 
 The environment is created in the env3.5 directory.
 Activate it. It needs to be executed each time starting a new session - new terminal for instance:
 
-    source env3.5/bin/activate
-
-
+```bash
+source env3.5/bin/activate
+```
 
 Proceed with Oar-docker installation:
 
-    git clone https://github.com/oar-team/oar-docker.git
-    cd oar-docker
-    git checkout dev
-    pip install -e .
-    cd ..
+```bash
+git clone https://github.com/oar-team/oar-docker.git
+cd oar-docker
+git checkout dev
+pip install -e .
+cd ..
+```
 
 Now, init a Docker image with a minimal Debian Stretch:
 
-    oardocker init -e stretch
+```bash
+oardocker init -e stretch
+```
 
 The image is initialized in 
+
 ```
 .oardocker/images
 ```
 
 As the minimal Debian does not come with some dependencies needed by Melissa, we provide a Melissa
 compliant Dockerfile to replace the base Dockerfile of the images.  Copy this file to the base image:
-```
+
+```bash
 cp ./scripts/Dockerfile .oardocker/images/base/Dockerfile
 ```
+
 Now build the image:
 
-    oardocker build
+```bash
+oardocker build
+```
 
 Install OAR on the cluster from the web:
 
-    oardocker install http://oar-ftp.imag.fr/oar/2.5/sources/testing/oar-2.5.8+rc5.tar.gz
+```bash
+oardocker install http://oar-ftp.imag.fr/oar/2.5/sources/testing/oar-2.5.8+rc5.tar.gz
+```
 
 The cluster is ready to run.
 
@@ -82,11 +101,15 @@ The cluster is ready to run.
 
 Start a virtual cluster of 3 nodes. You can share the Melissa directory with the host machine to avoid having to download and install melissa everytime you start the cluster: 
  
-    oardocker start -n 3  -v ~/path/to/melissa/on/host/machine:/home/docker/melissa
+```bash
+oardocker start -n 3  -v ~/path/to/melissa/on/host/machine:/home/docker/melissa
+```
 
 Connect to the frontend:
 
-    oardocker connect frontend
+```bash
+oardocker connect frontend
+```
 
 You are now on the cluster frontend. If you shared the Melissa folder like shown above, you should find it in 
 
@@ -127,18 +150,24 @@ You are ready to launch a sensitivity analysis !
 ## Run the Study
 
 Go to the installed heat example directory in the OAR specific directory:
-```
+
+```bash
 cd /home/docker/melissa/Melissa/install-oardocker/share/melissa/examples/heat_example/study_OAR
 ```
 and run:
 
-    melissa_launcher -o options.py &
+```bash
+melissa_launcher -o options.py &
+```
 
 To monitor job execution:
 
-    oarstat
+```bash
+oarstat
+```
 
 At the end of the study, the results are in 
+
 ```
 /home/docker/melissa/Melissa/install-oardocker/share/melissa/examples/heat_example/OAR/STATS
 ```
