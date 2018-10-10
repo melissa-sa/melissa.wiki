@@ -113,14 +113,20 @@ On a cluster, you will have call a batch script to launch the server. In that ca
 In your local machine, the job ID would be the PID of the main process. This ID will be used in the fault tolerance functions.
         
 
-The next function is `USER_FUNCTIONS['launch_group']`. It is used to launch batches of simulations (or groups of simulation the case of Sobol' indices computation). It takes a `Group` object as argument, and must set the job ID of the simulation (or group of simulations) in the attribute `job_id` of the `Group` object. This object has three important attributes:
-
+The next function is `USER_FUNCTIONS['launch_group']`. It is used to launch batches of simulations (or groups of simulation the case of Sobol' indices computation). It takes a `Group` object as argument, and must set the job ID of the simulation (or group of simulations) in the attribute `job_id` of the `Group` object. This object has four important attributes:
 
 * `simu_id`
 * `rank`
 * `param_set`
+* `server_node_name`
 
-We distinguish three kinds of groups:
+The server node name is the name of the Melissa Server host. You need to set the "MELISSA_SERVER_NODE_NAME" environment variable on the simulation environment, so it can initiate the contact with the server. In Python:
+
+```python
+os.environ['MELISSA_SERVER_NODE_NAME'] = group.server_node_name
+```
+
+To understand the three other important attributes, we distinguish three kinds of groups:
 
 * Single simulation (general case): Every simulation has its own job. In this case, `simu_id` and `rank` are equivalents, and `param_set` is a numpy array of size `STUDY_OPTIONS['nb_parameters']`.
 
