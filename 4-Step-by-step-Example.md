@@ -3,10 +3,6 @@
 In this section, we will use a heat equation solver to run a global sensitivity analysis. This solver is available in the examples folder of melissa installation in `share/melissa/examples/heat_example/solver`. The solver comes in four flavours: c+MPI, Fortran+MPI, C without MPI and Fortran without MPI, respectively in `solver/src/heat.c`, `solver/src/heat.f90`, `solver/src/heat_no_mpi.c` and `solver/src/heat_no_mpi.f90`. In this tutorial, we will focus on the c+mpi example, but they are all equivalent. First, we will analyze `heat.c` step-by-step, in order to understand how Melissa is integrated in the solver. Then, we will go through the corresponding `options.py` file, located in `share/melissa/examples/heat_example/study_local`. If you did the "testing" part of the Getting Started, you already ran it on your machine.
 Before starting, we advise you to read the user documentation page.
 
-<div style="background-color:orange; border:1px solid black; color:yellow; font-size:150%; padding:1em;">
-test
-</div>
-
 ## Solver Instrumentation
 
 To use the Melissa functions, we first have to include `melissa_api.h` at the beginning of the code.
