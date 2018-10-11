@@ -200,7 +200,7 @@ We are done with the solver instrumentation ! In the solver folder, you will fin
 
 ```bash
 cmake .
-make_install
+make install
 ```
 
 This CMakeFile.txt can be a base for your own application.
@@ -427,7 +427,7 @@ Melissa Launcher produces a log file named `melissa_launcher.log` in the locatio
 <summary><em> Example </em></summary>
 
 ***
-In our case, the file is names "options.py", so we can either do:
+In our case, the file is names "options.py", so we can either do, from the `study_local` directory:
 
 ```bash
 melissa_launcher -o ./options.py
