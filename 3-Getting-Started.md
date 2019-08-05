@@ -57,7 +57,7 @@ To compile the solver from the install/share/melissa/examples/heat_example/solve
 To start  the study (from heat_example dir): 
 
 ```bash
-    melissa_launcher  -o ./study_local/
+    melissa_launcher  -o ./study_local/options.py
 ```    
 The results of this sensitivity analysis are stored in:
 ```bash
