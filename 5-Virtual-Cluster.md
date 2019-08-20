@@ -92,7 +92,7 @@ oardocker build
 Install OAR on the cluster from the web:
 
 ```bash
-oardocker install http://oar-ftp.imag.fr/oar/2.5/sources/testing/oar-2.5.8+rc5.tar.gz
+oardocker install http://oar-ftp.imag.fr/oar/2.5/sources/testing/oar-2.5.8.tar.gz
 ```
 
 The cluster is ready to run.
