@@ -56,7 +56,7 @@ void melissa_init(const char *field_name,
 variables:
 
 * field name: a unique name to identify the field
-* vect_size: the size of the local result vector
+* vect_size: the size of the local result vector (in number of elements)
 * comm: the local MPI communicator
 
 ## melissa_send
