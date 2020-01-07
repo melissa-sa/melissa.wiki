@@ -13,3 +13,7 @@ alejandro.ribes@edf.fr
 # Bertrand IOOSS
 
 bertrand.iooss@edf.fr 
+
+# Sebastian FRIEDEMANN
+
+sebastian.friedemann@inria.fr 
