@@ -6,9 +6,14 @@
 ***
 ***
 
+# News
+
+  Melissa 0.6 release is now available !
+  This release contains a lot of improvements and changes in the API, new examples and a Python lightweight server. Read the documentation for more details.
+
 # Melissa Documentation
 
-  All Melissa documention is spread in README.md files as close as possible to the concerned code.
+  All Melissa documentation is spread in README.md files as close as possible to the concerned code.
   Start from the [root README.md](https://github.com/melissa-sa/melissa/blob/master/README.md)
 
 # Quick Overview  
